@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OdontoNaga · Moeda em AR</title>
 <meta name="theme-color" content="#3a0d12">
-<script src="https://aframe.io/releases/1.5.0/aframe.min.js" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js" crossorigin="anonymous"></script>
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; }
   .dica {
@@ -19,22 +17,50 @@
   .dica.some { opacity: 0; }
   /* iPhone/Safari: garante o 3D por cima do vídeo da câmera */
   .a-canvas { z-index: 1 !important; }
-  .diag { position: fixed; right: 12px; top: calc(12px + env(safe-area-inset-top)); left: 12px; z-index: 2147483647;
+  .diag { position: fixed; left: 12px; right: 12px; top: calc(12px + env(safe-area-inset-top)); z-index: 2147483647;
     font: 12px -apple-system, sans-serif; color: #f3e6c8; background: rgba(0,0,0,.55); padding: 6px 10px; border-radius: 8px; }
 </style>
 <script>
-  // Mostra em que etapa o AR está, e faz a moeda surgir com um "pop" ao achar o cartão.
+  // Diagnóstico (versão 8): roda antes das bibliotecas para pegar qualquer erro delas.
   const estado = {};
-  function diag(t) { const [k, v] = t.split(": "); estado[k] = v;
-    document.querySelector(".diag").textContent = Object.entries(estado).map(([a, b]) => a + ": " + b).join(" · "); }
-  function aviso(t) { const d = document.querySelector(".dica"); d.textContent = t; d.classList.remove("some"); }
+  function diag(t) {
+    const i = t.indexOf(": ");
+    estado[t.slice(0, i)] = t.slice(i + 2);
+    const d = document.querySelector(".diag");
+    if (d) d.textContent = Object.entries(estado).map(([a, b]) => a + ": " + b).join(" · ");
+  }
+  function aviso(t) {
+    const d = document.querySelector(".dica");
+    if (!d) return;
+    d.textContent = t; d.classList.remove("some");
+  }
+  window.addEventListener("error", e => {
+    const alvo = e.target && e.target !== window && (e.target.src || e.target.href);
+    if (alvo) { diag("falha ao baixar: " + alvo.split("/").pop()); return; }
+    const onde = e.filename ? " (" + e.filename.split("/").pop().split("?")[0] + ":" + e.lineno + ":" + e.colno + ")" : "";
+    diag("erro: " + (e.message || "desconhecido") + onde);
+  }, true);
+  window.addEventListener("unhandledrejection", e => diag("erro2: " + ((e.reason && (e.reason.message || e.reason.name)) || e.reason)));
+  const t0 = Date.now();
+  setInterval(() => {
+    diag("v8 tempo: " + Math.round((Date.now() - t0) / 1000) + "s");
+    const v = document.querySelector("video");
+    diag("vídeo: " + (v ? (v.readyState + " " + v.videoWidth + "x" + v.videoHeight + (v.paused ? " pausado" : "")) : "nenhum"));
+    const baixou = n => performance.getEntriesByType("resource").some(r => r.name.includes(n));
+    diag("libs: aframe " + (window.AFRAME ? "ok" : "não") + ", mindar " + (window.MINDAR ? "ok" : "não") + ", alvo " + (baixou("alvo.mind") ? "sim" : "não"));
+  }, 1000);
+</script>
+<script src="https://aframe.io/releases/1.5.0/aframe.min.js?v=8" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js?v=8" crossorigin="anonymous"></script>
+<script>
+  // Moeda surge com um "pop" ao achar o cartão; avisos de etapa.
   AFRAME.registerComponent("ao-achar-cartao", {
     init() {
       const moeda = document.querySelector("#moeda");
       const cena = this.el.sceneEl;
       let pronto = false;
       cena.addEventListener("arReady", () => { pronto = true; diag("câmera: ok"); aviso("Aponte a câmera para o cartão OdontoNaga"); });
-      cena.addEventListener("arError", (e) => diag("câmera: ERRO " + JSON.stringify(e.detail || "")) || aviso("Não consegui abrir o AR neste aparelho (erro da câmera)"));
+      cena.addEventListener("arError", e => { diag("câmera: ERRO " + JSON.stringify(e.detail || "")); aviso("Não consegui abrir o AR neste aparelho"); });
       setTimeout(() => { if (!pronto) aviso("Ainda carregando o AR… aguarde"); }, 15000);
       const glb = document.querySelector("[gltf-model]");
       glb.addEventListener("model-loaded", () => diag("modelo: ok"));
@@ -44,25 +70,13 @@
         document.querySelector(".dica").classList.add("some");
         moeda.emit("surgir");
       });
-      this.el.addEventListener("targetLost", () => aviso("Aponte a câmera para o cartão OdontoNaga"));
+      this.el.addEventListener("targetLost", () => { diag("cartão: perdido"); aviso("Aponte a câmera para o cartão OdontoNaga"); });
     }
   });
-  window.addEventListener("error", e => {
-    const onde = e.filename ? " (" + e.filename.split("/").pop() + ":" + e.lineno + ")" : "";
-    diag("erro: " + (e.message || "desconhecido") + onde);
-  });
-  // a cada segundo: vídeo da câmera, arquivo do alvo e modelo baixados
-  setInterval(() => {
-    const v = document.querySelector("video");
-    diag("vídeo: " + (v ? (v.readyState + " " + v.videoWidth + "x" + v.videoHeight + (v.paused ? " pausado" : "")) : "nenhum"));
-    const baixou = n => performance.getEntriesByType("resource").some(r => r.name.includes(n));
-    diag("arquivos: alvo " + (baixou("alvo.mind") ? "sim" : "não") + ", moeda " + (baixou("moeda.glb") ? "sim" : "não"));
-  }, 1000);
-  window.addEventListener("unhandledrejection", e => diag("erro: " + ((e.reason && (e.reason.message || e.reason.name)) || e.reason)));
 </script>
 </head>
 <body>
-  <div class="diag">versão 7 · carregando</div>
+  <div class="diag">versão 8 · carregando</div>
   <div class="dica">Carregando o AR…</div>
 
   <a-scene
