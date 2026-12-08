@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OdontoNaga · Moeda em AR</title>
 <meta name="theme-color" content="#3a0d12">
-<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+<script src="https://aframe.io/releases/1.5.0/aframe.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js" crossorigin="anonymous"></script>
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; }
   .dica {
@@ -19,7 +19,7 @@
   .dica.some { opacity: 0; }
   /* iPhone/Safari: garante o 3D por cima do vídeo da câmera */
   .a-canvas { z-index: 1 !important; }
-  .diag { display: none; position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 12px; z-index: 10;
+  .diag { position: fixed; right: 12px; top: calc(12px + env(safe-area-inset-top)); left: 12px; z-index: 10;
     font: 12px -apple-system, sans-serif; color: #f3e6c8; background: rgba(0,0,0,.55); padding: 6px 10px; border-radius: 8px; }
 </style>
 <script>
@@ -33,8 +33,8 @@
       const moeda = document.querySelector("#moeda");
       const cena = this.el.sceneEl;
       let pronto = false;
-      cena.addEventListener("arReady", () => { pronto = true; aviso("Aponte a câmera para o cartão OdontoNaga"); });
-      cena.addEventListener("arError", () => aviso("Não consegui abrir o AR neste aparelho (erro da câmera)"));
+      cena.addEventListener("arReady", () => { pronto = true; diag("câmera: ok"); aviso("Aponte a câmera para o cartão OdontoNaga"); });
+      cena.addEventListener("arError", (e) => diag("câmera: ERRO " + JSON.stringify(e.detail || "")) || aviso("Não consegui abrir o AR neste aparelho (erro da câmera)"));
       setTimeout(() => { if (!pronto) aviso("Ainda carregando o AR… aguarde"); }, 15000);
       const glb = document.querySelector("[gltf-model]");
       glb.addEventListener("model-loaded", () => diag("modelo: ok"));
@@ -47,11 +47,15 @@
       this.el.addEventListener("targetLost", () => aviso("Aponte a câmera para o cartão OdontoNaga"));
     }
   });
-  window.addEventListener("error", e => aviso("Erro: " + (e.message || "desconhecido")));
+  window.addEventListener("error", e => {
+    const onde = e.filename ? " (" + e.filename.split("/").pop() + ":" + e.lineno + ")" : "";
+    diag("erro: " + (e.message || "desconhecido") + onde);
+  });
+  window.addEventListener("unhandledrejection", e => diag("erro: " + ((e.reason && (e.reason.message || e.reason.name)) || e.reason)));
 </script>
 </head>
 <body>
-  <div class="diag">modelo: carregando · cartão: procurando</div>
+  <div class="diag">versão 6 · carregando</div>
   <div class="dica">Carregando o AR…</div>
 
   <a-scene
