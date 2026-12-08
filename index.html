@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Moeda OdontoCarneiro em AR</title>
+<meta name="theme-color" content="#3a0d12">
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<style>
+  :root { --bordo: #5a1520; --bordo-escuro: #2a080c; --ouro: #d9b46a; --champanhe: #f3e6c8; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(120% 80% at 50% 35%, var(--bordo) 0%, var(--bordo-escuro) 75%);
+    color: var(--champanhe);
+    display: flex; flex-direction: column; min-height: 100dvh;
+  }
+  header { text-align: center; padding: calc(28px + env(safe-area-inset-top)) 24px 0; }
+  .marca { font-size: 13px; letter-spacing: .32em; text-transform: uppercase; color: var(--ouro); }
+  h1 { font-size: 26px; font-weight: 600; margin-top: 8px; line-height: 1.2; }
+  model-viewer { flex: 1; width: 100%; min-height: 360px; --poster-color: transparent; }
+  .ar-btn {
+    position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%);
+    background: linear-gradient(180deg, #ecd08f, var(--ouro));
+    color: var(--bordo-escuro); border: 0; border-radius: 999px;
+    padding: 16px 28px; font-size: 17px; font-weight: 700; white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(0,0,0,.35);
+  }
+  footer { text-align: center; padding: 8px 24px calc(24px + env(safe-area-inset-bottom)); font-size: 14px; line-height: 1.5; opacity: .85; }
+  .sem-ar { display: none; }
+  model-viewer[ar-status="failed"] ~ footer .sem-ar { display: block; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="marca">OdontoCarneiro</div>
+    <h1>Coloque a moeda no seu espaço</h1>
+  </header>
+
+  <model-viewer
+    src="moeda.glb"
+    ios-src="moeda.usdz"
+    alt="Moeda 3D OdontoCarneiro, bordô e dourada"
+    autoplay
+    camera-controls
+    touch-action="pan-y"
+    shadow-intensity="1"
+    exposure="1.1"
+    environment-image="neutral"
+    camera-orbit="0deg 80deg auto"
+    ar
+    ar-modes="webxr scene-viewer quick-look"
+    ar-placement="floor"
+    ar-scale="auto">
+    <button slot="ar-button" class="ar-btn">Ver no meu espaço</button>
+  </model-viewer>
+
+  <footer>
+    Toque no botão, aponte a câmera para o chão e a moeda aparece.<br>
+    Use dois dedos para aumentar ou diminuir.
+    <p class="sem-ar">Este aparelho não abriu a câmera em AR. Tente pelo Chrome (Android) ou Safari (iPhone).</p>
+  </footer>
+</body>
+</html>
