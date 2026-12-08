@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OdontoNaga · Moeda em AR</title>
+<meta name="theme-color" content="#3a0d12">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  .dica {
+    position: fixed; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    z-index: 10; padding: 12px 20px; border-radius: 999px; white-space: nowrap;
+    background: rgba(42, 8, 12, .82); color: #f3e6c8; border: 1px solid #c9a35a;
+    font: 600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    transition: opacity .4s;
+  }
+  .dica.some { opacity: 0; }
+  /* iPhone/Safari: garante o 3D por cima do vídeo da câmera */
+  .a-canvas { z-index: 1 !important; }
+  .diag { position: fixed; left: 12px; right: 12px; top: calc(12px + env(safe-area-inset-top)); z-index: 2147483647;
+    font: 12px -apple-system, sans-serif; color: #f3e6c8; background: rgba(0,0,0,.55); padding: 6px 10px; border-radius: 8px; }
+</style>
+<script>
+  // Diagnóstico silencioso (fica oculto); útil para depurar no Android.
+  const estado = {};
+  function diag(t) {
+    const i = t.indexOf(": ");
+    estado[t.slice(0, i)] = t.slice(i + 2);
+    const d = document.querySelector(".diag");
+    if (d) d.textContent = Object.entries(estado).map(([a, b]) => a + ": " + b).join(" · ");
+  }
+  function aviso(t) {
+    const d = document.querySelector(".dica");
+    if (!d) return;
+    d.textContent = t; d.classList.remove("some");
+  }
+  window.addEventListener("error", e => {
+    const alvo = e.target && e.target !== window && (e.target.src || e.target.href);
+    if (alvo) { diag("falha ao baixar: " + alvo.split("/").pop()); return; }
+    const onde = e.filename ? " (" + e.filename.split("/").pop().split("?")[0] + ":" + e.lineno + ":" + e.colno + ")" : "";
+    diag("erro: " + (e.message || "desconhecido") + onde);
+  }, true);
+  window.addEventListener("unhandledrejection", e => diag("erro2: " + ((e.reason && (e.reason.message || e.reason.name)) || e.reason)));
+  const t0 = Date.now();
+  setInterval(() => {
+    diag("v8 tempo: " + Math.round((Date.now() - t0) / 1000) + "s");
+    const v = document.querySelector("video");
+    diag("vídeo: " + (v ? (v.readyState + " " + v.videoWidth + "x" + v.videoHeight + (v.paused ? " pausado" : "")) : "nenhum"));
+    const baixou = n => performance.getEntriesByType("resource").some(r => r.name.includes(n));
+    diag("libs: aframe " + (window.AFRAME ? "ok" : "não") + ", mindar " + (window.MINDAR ? "ok" : "não") + ", alvo " + (baixou("alvo.mind") ? "sim" : "não"));
+  }, 1000);
+</script>
+<script src="https://aframe.io/releases/1.5.0/aframe.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js" crossorigin="anonymous"></script>
+<script>
+  // Moeda surge com um "pop" ao achar o cartão; avisos de etapa.
+  AFRAME.registerComponent("ao-achar-cartao", {
+    init() {
+      const moeda = document.querySelector("#moeda");
+      const cena = this.el.sceneEl;
+      let pronto = false;
+      cena.addEventListener("arReady", () => { pronto = true; diag("câmera: ok"); aviso("Aponte a câmera para o cartão OdontoNaga"); });
+      cena.addEventListener("arError", e => { diag("câmera: ERRO " + JSON.stringify(e.detail || "")); aviso("Não consegui abrir o AR neste aparelho"); });
+      setTimeout(() => { if (!pronto) aviso("Ainda carregando o AR… aguarde"); }, 15000);
+      const glb = document.querySelector("[gltf-model]");
+      glb.addEventListener("model-loaded", () => diag("modelo: ok"));
+      glb.addEventListener("model-error", () => diag("modelo: ERRO"));
+      this.el.addEventListener("targetFound", () => {
+        diag("cartão: encontrado");
+        document.querySelector(".dica").classList.add("some");
+        moeda.emit("surgir");
+      });
+      this.el.addEventListener("targetLost", () => { diag("cartão: perdido"); aviso("Aponte a câmera para o cartão OdontoNaga"); });
+    }
+  });
+</script>
+</head>
+<body>
+  <div class="diag" hidden></div>
+  <div class="dica">Carregando o AR…</div>
+
+  <a-scene
+    mindar-image="imageTargetSrc: alvo.mind; filterMinCF: 0.0001; filterBeta: 0.001; uiScanning: no"
+    color-space="sRGB" renderer="colorManagement: true; antialias: false; maxCanvasWidth: 1280; maxCanvasHeight: 1280"
+    vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+    <a-assets>
+      <a-asset-item id="glb" src="moeda.glb"></a-asset-item>
+    </a-assets>
+
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+    <a-entity light="type: hemisphere; color: #fff6e0; groundColor: #3a0d12; intensity: 2.2"></a-entity>
+    <a-entity light="type: directional; color: #ffffff; intensity: 3" position="0.5 1 1"></a-entity>
+    <a-entity light="type: directional; color: #ffe2b0; intensity: 1.5" position="-1 -0.5 0.8"></a-entity>
+
+    <!-- largura do cartão = 1 unidade; a moeda fica em pé sobre o cartão, virada para quem olha, girando -->
+    <a-entity mindar-image-target="targetIndex: 0" ao-achar-cartao>
+      <a-entity id="moeda" position="0 0 0.03"
+        animation__surgir="property: scale; from: 0.01 0.01 0.01; to: 1 1 1; dur: 700; easing: easeOutBack; startEvents: surgir">
+        <a-entity animation="property: rotation; from: 0 0 0; to: 0 0 360; loop: true; dur: 4000; easing: linear">
+          <a-entity gltf-model="#glb" rotation="90 0 0" position="0 0 0.225" scale="4.5 4.5 4.5"></a-entity>
+        </a-entity>
+      </a-entity>
+    </a-entity>
+  </a-scene>
+</body>
+</html>
