@@ -19,7 +19,7 @@
   .dica.some { opacity: 0; }
   /* iPhone/Safari: garante o 3D por cima do vídeo da câmera */
   .a-canvas { z-index: 1 !important; }
-  .diag { position: fixed; right: 12px; top: calc(12px + env(safe-area-inset-top)); left: 12px; z-index: 10;
+  .diag { position: fixed; right: 12px; top: calc(12px + env(safe-area-inset-top)); left: 12px; z-index: 2147483647;
     font: 12px -apple-system, sans-serif; color: #f3e6c8; background: rgba(0,0,0,.55); padding: 6px 10px; border-radius: 8px; }
 </style>
 <script>
@@ -51,11 +51,18 @@
     const onde = e.filename ? " (" + e.filename.split("/").pop() + ":" + e.lineno + ")" : "";
     diag("erro: " + (e.message || "desconhecido") + onde);
   });
+  // a cada segundo: vídeo da câmera, arquivo do alvo e modelo baixados
+  setInterval(() => {
+    const v = document.querySelector("video");
+    diag("vídeo: " + (v ? (v.readyState + " " + v.videoWidth + "x" + v.videoHeight + (v.paused ? " pausado" : "")) : "nenhum"));
+    const baixou = n => performance.getEntriesByType("resource").some(r => r.name.includes(n));
+    diag("arquivos: alvo " + (baixou("alvo.mind") ? "sim" : "não") + ", moeda " + (baixou("moeda.glb") ? "sim" : "não"));
+  }, 1000);
   window.addEventListener("unhandledrejection", e => diag("erro: " + ((e.reason && (e.reason.message || e.reason.name)) || e.reason)));
 </script>
 </head>
 <body>
-  <div class="diag">versão 6 · carregando</div>
+  <div class="diag">versão 7 · carregando</div>
   <div class="dica">Carregando o AR…</div>
 
   <a-scene
