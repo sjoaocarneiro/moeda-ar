@@ -19,23 +19,29 @@
   .dica.some { opacity: 0; }
 </style>
 <script>
-  // Moeda surge com um "pop" quando o cartão é encontrado e some quando ele sai da câmera.
+  // Mostra em que etapa o AR está, e faz a moeda surgir com um "pop" ao achar o cartão.
+  function aviso(t) { const d = document.querySelector(".dica"); d.textContent = t; d.classList.remove("some"); }
   AFRAME.registerComponent("ao-achar-cartao", {
     init() {
       const moeda = document.querySelector("#moeda");
-      const dica = document.querySelector(".dica");
+      const cena = this.el.sceneEl;
+      let pronto = false;
+      cena.addEventListener("arReady", () => { pronto = true; aviso("Aponte a câmera para o cartão OdontoNaga"); });
+      cena.addEventListener("arError", () => aviso("Não consegui abrir o AR neste aparelho (erro da câmera)"));
+      setTimeout(() => { if (!pronto) aviso("Ainda carregando o AR… aguarde"); }, 15000);
       this.el.addEventListener("targetFound", () => {
-        dica.classList.add("some");
+        document.querySelector(".dica").classList.add("some");
         moeda.setAttribute("scale", "0.01 0.01 0.01");
         moeda.setAttribute("animation__pop", "property: scale; to: 1 1 1; dur: 700; easing: easeOutBack");
       });
-      this.el.addEventListener("targetLost", () => dica.classList.remove("some"));
+      this.el.addEventListener("targetLost", () => aviso("Aponte a câmera para o cartão OdontoNaga"));
     }
   });
+  window.addEventListener("error", e => aviso("Erro: " + (e.message || "desconhecido")));
 </script>
 </head>
 <body>
-  <div class="dica">Aponte a câmera para o cartão OdontoNaga</div>
+  <div class="dica">Carregando o AR…</div>
 
   <a-scene
     mindar-image="imageTargetSrc: alvo.mind; filterMinCF: 0.0001; filterBeta: 0.001; uiScanning: no"
