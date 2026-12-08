@@ -1,44 +1,6 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>OdontoNaga · Moeda em AR</title>
-<meta name="theme-color" content="#3a0d12">
-<script>
-  // iPhone/iPad: AR nativo da Apple (Quick Look) preso ao cartão. Outros aparelhos: AR pelo navegador.
-  const ehIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  if (!ehIOS) location.replace("ar.html" + location.search);
-</script>
-<style>
-  :root { --bordo: #5a1520; --bordo-escuro: #2a080c; --ouro: #d9b46a; --champanhe: #f3e6c8; }
-  * { box-sizing: border-box; margin: 0; }
-  html, body { min-height: 100%; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: radial-gradient(120% 80% at 50% 35%, var(--bordo) 0%, var(--bordo-escuro) 75%);
-    color: var(--champanhe); min-height: 100dvh;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 22px; padding: calc(32px + env(safe-area-inset-top)) 28px calc(32px + env(safe-area-inset-bottom));
-    text-align: center;
-  }
-  .marca { font-family: "Didot", "Bodoni 72", serif; font-size: 40px; font-weight: 700;
-    background: linear-gradient(180deg, #f6e2a8, #d9b46a 45%, #a87b34); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .moeda { width: min(62vw, 260px); filter: drop-shadow(0 14px 22px rgba(0,0,0,.5)); }
-  a.ar { display: inline-block; text-decoration: none; }
-  .botao { display: inline-block; background: linear-gradient(180deg, #ecd08f, var(--ouro)); color: var(--bordo-escuro);
-    border-radius: 999px; padding: 16px 28px; font-size: 18px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
-  p { font-size: 15px; line-height: 1.5; opacity: .9; max-width: 320px; }
-</style>
-</head>
-<body>
-  <div class="marca">OdontoNaga</div>
-  <!-- rel="ar" abre o AR Quick Look; o link precisa ter uma imagem como primeiro filho -->
-  <a class="ar" rel="ar" href="cartao.usdz#allowsContentScaling=0">
-    <img class="moeda" src="moeda_cartao.png" alt="Moeda OdontoNaga">
-    <span class="botao">Ver a moeda no cartão</span>
-  </a>
-  <p>Toque no botão e aponte a câmera para o cartão OdontoNaga. A moeda aparece em pé sobre ele.</p>
-</body>
-</html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta http-equiv="refresh" content="0; url=../odontonaga/">
+<title>OdontoNaga</title>
+<script>location.replace("../odontonaga/" + location.search);</script>
+</head><body><a href="../odontonaga/">Abrir a moeda OdontoNaga</a></body></html>
